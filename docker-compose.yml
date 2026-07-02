@@ -1,0 +1,41 @@
+services:
+  app:
+    build:
+      context: .
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      RUN_MIGRATIONS: "true"
+    command: php artisan serve --host=0.0.0.0 --port=8080
+    ports:
+      - "8080:8080"
+    volumes:
+      - ../files/invoice/storage:/var/www/html/storage
+      - ../files/invoice/bootstrap-cache:/var/www/html/bootstrap/cache
+
+  worker:
+    build:
+      context: .
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      RUN_MIGRATIONS: "false"
+    command: php artisan queue:work database --sleep=3 --tries=3 --timeout=120
+    volumes:
+      - ../files/invoice/storage:/var/www/html/storage
+      - ../files/invoice/bootstrap-cache:/var/www/html/bootstrap/cache
+
+  scheduler:
+    build:
+      context: .
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      RUN_MIGRATIONS: "false"
+    command: php artisan schedule:work
+    volumes:
+      - ../files/invoice/storage:/var/www/html/storage
+      - ../files/invoice/bootstrap-cache:/var/www/html/bootstrap/cache

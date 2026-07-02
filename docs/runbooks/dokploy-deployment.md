@@ -28,7 +28,9 @@ Persistent mounts are relative and Dokploy-compatible:
 Copy `.env.example` to `.env` and set:
 
 - `APP_KEY`
-- `APP_URL`
+- `APP_URL=https://your-domain.example`
+- `TRUSTED_PROXIES=*`
+- `SESSION_SECURE_COOKIE=true`
 - `DB_DATABASE=/var/www/html/storage/app/data/invoice.sqlite`
 - `PARASUT_CLIENT_ID`
 - `PARASUT_CLIENT_SECRET`

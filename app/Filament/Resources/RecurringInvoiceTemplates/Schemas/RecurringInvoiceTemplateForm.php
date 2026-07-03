@@ -4,6 +4,7 @@ namespace App\Filament\Resources\RecurringInvoiceTemplates\Schemas;
 
 use App\Enums\AutoSendPolicy;
 use App\Enums\PeriodRule;
+use App\Support\JsonFormField;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
@@ -73,6 +74,9 @@ class RecurringInvoiceTemplateForm
                     ->numeric(),
                 Textarea::make('invoice_payload_template')
                     ->required()
+                    ->json()
+                    ->formatStateUsing(fn (mixed $state): string => JsonFormField::prettyJson($state))
+                    ->dehydrateStateUsing(fn (mixed $state): array => JsonFormField::requiredArray($state, 'Invoice payload template'))
                     ->columnSpanFull(),
                 Textarea::make('email_subject_template')
                     ->required()
@@ -82,10 +86,16 @@ class RecurringInvoiceTemplateForm
                     ->columnSpanFull(),
                 Textarea::make('to_recipients')
                     ->required()
+                    ->formatStateUsing(fn (mixed $state): string => JsonFormField::recipientLines($state))
+                    ->dehydrateStateUsing(fn (mixed $state): array => JsonFormField::recipients($state))
                     ->columnSpanFull(),
                 Textarea::make('cc_recipients')
+                    ->formatStateUsing(fn (mixed $state): string => JsonFormField::recipientLines($state))
+                    ->dehydrateStateUsing(fn (mixed $state): array => JsonFormField::recipients($state))
                     ->columnSpanFull(),
                 Textarea::make('bcc_recipients')
+                    ->formatStateUsing(fn (mixed $state): string => JsonFormField::recipientLines($state))
+                    ->dehydrateStateUsing(fn (mixed $state): array => JsonFormField::recipients($state))
                     ->columnSpanFull(),
                 Textarea::make('notes')
                     ->columnSpanFull(),

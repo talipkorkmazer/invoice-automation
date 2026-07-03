@@ -141,6 +141,30 @@ class SupportServicesTest extends TestCase
         $this->assertNotSame($lineHash, $hasher->hash($template->refresh()));
     }
 
+    public function test_template_json_fields_accept_textarea_strings(): void
+    {
+        $template = InvoiceWorkflowFactory::template();
+
+        $template->update([
+            'invoice_payload_template' => json_encode([
+                'data' => [
+                    'type' => 'sales_invoices',
+                    'attributes' => ['currency' => '{{invoice.currency}}'],
+                ],
+            ], JSON_THROW_ON_ERROR),
+            'to_recipients' => "billing@example.com\nops@example.com",
+            'cc_recipients' => '["finance@example.com"]',
+            'bcc_recipients' => '',
+        ]);
+
+        $template->refresh();
+
+        $this->assertSame('sales_invoices', data_get($template->invoice_payload_template, 'data.type'));
+        $this->assertSame(['billing@example.com', 'ops@example.com'], $template->to_recipients);
+        $this->assertSame(['finance@example.com'], $template->cc_recipients);
+        $this->assertSame([], $template->bcc_recipients);
+    }
+
     public function test_e_document_payload_relationship_keys_and_pdf_status_rules(): void
     {
         $service = app(ParasutEDocumentService::class);

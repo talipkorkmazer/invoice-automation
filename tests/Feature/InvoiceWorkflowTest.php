@@ -15,6 +15,7 @@ use App\Services\Templates\TemplateCloneService;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -123,6 +124,44 @@ class InvoiceWorkflowTest extends TestCase
         $this->assertStringContainsString('Haziran 2026', $processed->rendered_email_subject);
         $this->assertSame('120.00', (string) $processed->amount_total);
         $this->assertSame('contact-1', data_get($processed->rendered_invoice_payload, 'data.relationships.contact.data.id'));
+    }
+
+    public function test_dry_run_accepts_legacy_textarea_encoded_template_json(): void
+    {
+        $template = InvoiceWorkflowFactory::template();
+        $payload = [
+            'data' => [
+                'type' => 'sales_invoices',
+                'attributes' => [
+                    'item_type' => 'invoice',
+                    'issue_date' => '{{invoice.issue_date}}',
+                    'currency' => '{{invoice.currency}}',
+                ],
+                'relationships' => [
+                    'contact' => [
+                        'data' => [
+                            'id' => '{{customer.parasut_contact_id}}',
+                            'type' => 'contacts',
+                        ],
+                    ],
+                    'details' => ['data' => []],
+                ],
+            ],
+        ];
+
+        DB::table('recurring_invoice_templates')
+            ->where('id', $template->id)
+            ->update([
+                'invoice_payload_template' => json_encode(json_encode($payload, JSON_THROW_ON_ERROR), JSON_THROW_ON_ERROR),
+                'to_recipients' => json_encode(json_encode(['billing@example.com'], JSON_THROW_ON_ERROR), JSON_THROW_ON_ERROR),
+            ]);
+
+        $run = $this->makeRun($template->refresh(), InvoiceRunMode::DryRun, InvoiceRunStatus::Queued);
+        $processed = app(InvoiceRunProcessor::class)->process($run);
+
+        $this->assertSame(InvoiceRunStatus::AwaitingApproval, $processed->status);
+        $this->assertSame('contact-1', data_get($processed->rendered_invoice_payload, 'data.relationships.contact.data.id'));
+        $this->assertSame('TRL', data_get($processed->rendered_invoice_payload, 'data.attributes.currency'));
     }
 
     public function test_auto_send_proceeds_when_template_is_unchanged_and_connections_exist(): void

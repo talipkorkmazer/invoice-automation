@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Enums\AutoSendPolicy;
 use App\Enums\PeriodRule;
+use App\Support\JsonFormField;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -51,10 +53,6 @@ class RecurringInvoiceTemplate extends Model
         'last_cloned_at' => 'datetime',
         'template_version' => 'integer',
         'expected_total' => 'decimal:2',
-        'invoice_payload_template' => 'array',
-        'to_recipients' => 'array',
-        'cc_recipients' => 'array',
-        'bcc_recipients' => 'array',
     ];
 
     public function issuerCompany(): BelongsTo
@@ -75,5 +73,51 @@ class RecurringInvoiceTemplate extends Model
     public function invoiceRuns(): HasMany
     {
         return $this->hasMany(InvoiceRun::class, 'template_id');
+    }
+
+    /**
+     * @return Attribute<array<string, mixed>|array<int, mixed>, mixed>
+     */
+    protected function invoicePayloadTemplate(): Attribute
+    {
+        return Attribute::make(
+            get: fn (mixed $value): array => JsonFormField::array($value),
+            set: fn (mixed $value): string => JsonFormField::encodeArray($value, 'Invoice payload template'),
+        );
+    }
+
+    /**
+     * @return Attribute<array<int, string>, mixed>
+     */
+    protected function toRecipients(): Attribute
+    {
+        return $this->recipientAttribute();
+    }
+
+    /**
+     * @return Attribute<array<int, string>, mixed>
+     */
+    protected function ccRecipients(): Attribute
+    {
+        return $this->recipientAttribute();
+    }
+
+    /**
+     * @return Attribute<array<int, string>, mixed>
+     */
+    protected function bccRecipients(): Attribute
+    {
+        return $this->recipientAttribute();
+    }
+
+    /**
+     * @return Attribute<array<int, string>, mixed>
+     */
+    private function recipientAttribute(): Attribute
+    {
+        return Attribute::make(
+            get: fn (mixed $value): array => JsonFormField::recipients($value),
+            set: fn (mixed $value): string => JsonFormField::encodeRecipients($value),
+        );
     }
 }

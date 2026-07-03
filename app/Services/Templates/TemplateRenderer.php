@@ -21,6 +21,7 @@ class TemplateRenderer
 
         $tokens = [
             'customer.name' => $template->customer->name,
+            'customer.parasut_contact_id' => $template->customer->parasut_contact_id,
             'customer.tax_number' => $template->customer->tax_number,
             'invoice.period_label' => $run->billing_period_label,
             'invoice.period_start' => $run->billing_period_start->toDateString(),

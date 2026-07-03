@@ -122,6 +122,7 @@ class InvoiceWorkflowTest extends TestCase
         $this->assertNull($processed->parasut_sales_invoice_id);
         $this->assertStringContainsString('Haziran 2026', $processed->rendered_email_subject);
         $this->assertSame('120.00', (string) $processed->amount_total);
+        $this->assertSame('contact-1', data_get($processed->rendered_invoice_payload, 'data.relationships.contact.data.id'));
     }
 
     public function test_auto_send_proceeds_when_template_is_unchanged_and_connections_exist(): void

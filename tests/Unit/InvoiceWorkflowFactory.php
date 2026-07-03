@@ -53,7 +53,7 @@ class InvoiceWorkflowFactory
                     'relationships' => [
                         'contact' => [
                             'data' => [
-                                'id' => 'contact-1',
+                                'id' => '{{customer.parasut_contact_id}}',
                                 'type' => 'contacts',
                             ],
                         ],

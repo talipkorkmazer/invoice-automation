@@ -13,6 +13,7 @@ use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Notifications\Notification;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -64,6 +65,28 @@ class RecurringInvoiceTemplatesTable
                     ->label('Force dry-run')
                     ->icon('heroicon-o-play')
                     ->action(function ($record): void {
+                        $record->loadMissing('lineItems');
+
+                        if ($record->lineItems->isEmpty()) {
+                            Notification::make()
+                                ->danger()
+                                ->title('Add at least one line item before dry-run.')
+                                ->send();
+
+                            return;
+                        }
+
+                        $hash = app(TemplateHasher::class)->hash($record);
+
+                        if ($record->template_hash !== $hash) {
+                            $record->forceFill([
+                                'template_hash' => $hash,
+                                'template_version' => $record->template_version + 1,
+                            ])->save();
+
+                            $record = $record->refresh();
+                        }
+
                         $scheduledFor = CarbonImmutable::now($record->timezone ?: config('invoice.timezone'));
                         $period = app(PeriodCalculator::class)->forTemplate($record, $scheduledFor);
 

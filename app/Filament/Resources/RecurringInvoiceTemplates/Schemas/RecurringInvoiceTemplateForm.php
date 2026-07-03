@@ -7,6 +7,7 @@ use App\Enums\PeriodRule;
 use App\Support\JsonFormField;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -66,12 +67,53 @@ class RecurringInvoiceTemplateForm
                     ->numeric()
                     ->default(1),
                 TextInput::make('template_hash')
-                    ->required(),
+                    ->required()
+                    ->default(str_repeat('0', 64))
+                    ->disabled()
+                    ->dehydrated(),
                 TextInput::make('currency')
                     ->required()
                     ->default('TRL'),
                 TextInput::make('expected_total')
                     ->numeric(),
+                Repeater::make('lineItems')
+                    ->label('Line items')
+                    ->relationship('lineItems')
+                    ->orderColumn('sort_order')
+                    ->schema([
+                        TextInput::make('description_template')
+                            ->required()
+                            ->default('{{invoice.period_label}} hizmet bedeli')
+                            ->columnSpan(2),
+                        TextInput::make('quantity')
+                            ->required()
+                            ->numeric()
+                            ->default(1),
+                        TextInput::make('unit_price')
+                            ->required()
+                            ->numeric()
+                            ->default(0),
+                        TextInput::make('vat_rate')
+                            ->numeric()
+                            ->default(20),
+                        Select::make('discount_type')
+                            ->options([
+                                'percentage' => 'Percentage',
+                                'amount' => 'Amount',
+                            ])
+                            ->nullable(),
+                        TextInput::make('discount_value')
+                            ->numeric(),
+                        TextInput::make('currency')
+                            ->default('TRL'),
+                        TextInput::make('parasut_product_id')
+                            ->label('Paraşüt product ID')
+                            ->columnSpan(2),
+                    ])
+                    ->columns(4)
+                    ->defaultItems(1)
+                    ->addActionLabel('Add line item')
+                    ->columnSpanFull(),
                 Textarea::make('invoice_payload_template')
                     ->required()
                     ->json()

@@ -5,6 +5,7 @@ namespace App\Filament\Resources\InvoiceRuns\Schemas;
 use App\Enums\EDocumentType;
 use App\Enums\InvoiceRunMode;
 use App\Enums\InvoiceRunStatus;
+use App\Support\JsonFormField;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
@@ -48,10 +49,16 @@ class InvoiceRunForm
                 Textarea::make('hold_reason')
                     ->columnSpanFull(),
                 Textarea::make('warnings')
+                    ->json()
+                    ->formatStateUsing(fn (mixed $state): string => JsonFormField::prettyJson($state))
+                    ->dehydrateStateUsing(fn (mixed $state): array => JsonFormField::array($state))
                     ->columnSpanFull(),
                 TextInput::make('template_hash')
                     ->required(),
                 Textarea::make('rendered_invoice_payload')
+                    ->json()
+                    ->formatStateUsing(fn (mixed $state): string => JsonFormField::prettyJson($state))
+                    ->dehydrateStateUsing(fn (mixed $state): array => JsonFormField::array($state))
                     ->columnSpanFull(),
                 Textarea::make('rendered_email_subject')
                     ->columnSpanFull(),
@@ -71,6 +78,9 @@ class InvoiceRunForm
                 TextInput::make('pdf_sha256'),
                 TextInput::make('gmail_message_id'),
                 Textarea::make('duplicate_check_payload')
+                    ->json()
+                    ->formatStateUsing(fn (mixed $state): string => JsonFormField::prettyJson($state))
+                    ->dehydrateStateUsing(fn (mixed $state): array => JsonFormField::array($state))
                     ->columnSpanFull(),
                 TextInput::make('approved_by')
                     ->numeric(),
